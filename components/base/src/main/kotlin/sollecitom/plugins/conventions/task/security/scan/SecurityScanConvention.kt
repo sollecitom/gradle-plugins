@@ -10,6 +10,7 @@ import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.Optional
+import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.testing.Test
@@ -61,6 +62,7 @@ abstract class SecurityScanConvention : Plugin<Project> {
                 imageName.set(extension.imageName)
                 severities.set(extension.severities)
                 trivyVersion.set(extension.trivyVersion)
+                staleAcceptedVulnerabilitiesFile.set(layout.buildDirectory.file(staleAcceptedVulnerabilitiesFileName))
                 trivyIgnoreFile.set(project.providers.provider {
                     val explicit = extension.trivyIgnoreFile.orNull?.let(project.layout.projectDirectory::file)
                     // Default to a `.trivyignore` at the repo root when present, so accepted CVEs are picked up with no per-repo config.
@@ -114,6 +116,9 @@ abstract class SecurityScanConvention : Plugin<Project> {
         @get:Optional
         abstract val trivyVersion: Property<String>
 
+        @get:OutputFile
+        val staleAcceptedVulnerabilitiesFile: RegularFileProperty = objects.fileProperty()
+
         override fun asArguments(): Iterable<String> = buildList {
             add("-DsecurityScan.imageName=${imageName.get()}")
             severities.orNull?.takeIf { it.isNotEmpty() }?.let {
@@ -125,7 +130,12 @@ abstract class SecurityScanConvention : Plugin<Project> {
             trivyVersion.orNull?.let {
                 add("-DsecurityScan.trivyVersion=$it")
             }
+            add("-DsecurityScan.staleAcceptedVulnerabilitiesFile=${staleAcceptedVulnerabilitiesFile.get().asFile.absolutePath}")
         }
+    }
+
+    companion object {
+        const val staleAcceptedVulnerabilitiesFileName = "security-scan/stale-accepted-vulnerabilities.txt"
     }
 }
 
