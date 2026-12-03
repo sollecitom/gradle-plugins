@@ -1,6 +1,6 @@
 [versions]
 assertk = "0.28.1"
-jib-plugin = "3.5.4"
+jib-plugin = "3.5.5"
 # test libraries
 junit-jupiter = "6.1.3"
 # libraries
