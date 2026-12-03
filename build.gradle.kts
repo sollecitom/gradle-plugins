@@ -11,14 +11,13 @@ import java.io.File
 import javax.inject.Inject
 
 plugins {
-    alias(libs.plugins.kotlin.jvm)
     `kotlin-dsl`
     alias(libs.plugins.nl.littlerobots.version.catalog.update)
     `maven-publish`
 }
 
-val projectGroup: String by properties
-val currentVersion: String by properties
+val projectGroup = providers.gradleProperty("projectGroup").get()
+val currentVersion = providers.gradleProperty("currentVersion").get()
 
 group = projectGroup
 version = currentVersion
